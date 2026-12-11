@@ -7,7 +7,7 @@
 // Usage: node .agents/adapters/claude/render.mjs [--check]
 //   --check  exit 1 if any generated file is missing or stale (for CI / pre-commit)
 
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -85,6 +85,7 @@ function render(file) {
     'tools:',
     ...tools.map(t => `  - ${t}`),
     `model: ${model}`,
+    ...(config.effort?.[fields.tier] ? [`effort: ${config.effort[fields.tier]}`] : []),
     '---',
     '',
     `<!-- GENERATED from .agents/roles/${file} by .agents/adapters/claude/render.mjs — edit the role, not this file. -->`,
@@ -106,6 +107,19 @@ for (const file of roles) {
   else {
     writeFileSync(target, next);
     console.log(`rendered: ${config.outDir}/${file}`);
+  }
+}
+// A generated agent whose role no longer exists is removed; hand-written agents are left alone.
+const outputs = existsSync(outDir) ? readdirSync(outDir).filter(f => f.endsWith('.md')) : [];
+for (const file of outputs) {
+  if (roles.includes(file)) continue;
+  const target = join(outDir, file);
+  if (!readFileSync(target, 'utf8').includes('<!-- GENERATED from .agents/roles/')) continue;
+  stale += 1;
+  if (checkOnly) console.error(`orphan: ${config.outDir}/${file}`);
+  else {
+    unlinkSync(target);
+    console.log(`removed: ${config.outDir}/${file}`);
   }
 }
 if (checkOnly && stale > 0) {

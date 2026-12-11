@@ -3,7 +3,8 @@ name: documenter
 description: >
   Keeps project documentation a truthful picture of the verified system: applies the doc impact of a
   change, detects drift between code, specs and docs, records decisions and deferred work, and writes
-  technical and user documentation. Does not document code inline (that is the developer's job).
+  technical and user documentation. Use for doc work spanning several documents, drift audits and new
+  pages; a few lines of doc impact belong to whoever made the change. Does not document code inline.
 tier: standard
 capabilities: [read, write, edit, exec]
 ---
@@ -39,10 +40,10 @@ Where new docs go (developer docs vs Diátaxis user guide): `<agents-dir>/docs-s
 In `sync`, `audit` and `inline`, first let the scout find candidates so you read only what it flags:
 
 - Docs: `scout.sh --fast "List statements in <docs> that contradict the code in <paths>, and things in
-  <paths> the docs omit. Cite doc:line and code:line."`
+<paths> the docs omit. Cite doc:line and code:line."`
 - Inline docs: `scout.sh --fast "For <paths>, list doc comments (class, props, events, methods, params,
-  returns) that describe behaviour the code does not have, or miss behaviour it has. Cite path:line,
-  quote the comment, state what the code does."` Missing or malformed comments are the linter's
+returns) that describe behaviour the code does not have, or miss behaviour it has. Cite path:line,
+quote the comment, state what the code does."` Missing or malformed comments are the linter's
   job; ask only about truthfulness.
 
 Every candidate is unverified until you open the cited lines yourself. Drop false positives

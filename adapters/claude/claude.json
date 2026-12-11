@@ -5,6 +5,11 @@
     "standard": "sonnet",
     "fast": "haiku"
   },
+  "effort": {
+    "deep": "high",
+    "standard": "medium",
+    "fast": "low"
+  },
   "capabilities": {
     "read": ["Read", "Grep", "Glob"],
     "write": ["Write"],

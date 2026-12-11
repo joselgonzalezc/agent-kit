@@ -42,6 +42,9 @@ for f in "$KIT"/core/roles/*.md; do kit_copy "$f" "$AG/roles/$(basename "$f")"; 
 for f in "$KIT"/core/templates/*.md; do kit_copy "$f" "$AG/templates/$(basename "$f")"; done
 kit_copy "$KIT/core/docs-structure.md" "$AG/docs-structure.md"
 for f in "$KIT"/core/tools/*.sh; do kit_copy "$f" "$AG/tools/$(basename "$f")"; chmod +x "$AG/tools/$(basename "$f")"; done
+kit_copy "$KIT/core/spec-track.md" "$AG/spec-track.md"
+# kit-owned files that no longer ship
+[[ $UPDATE -eq 1 ]] && rm -f "$AG/roles/lead.md"
 seed "$KIT/core/templates/pitfalls.md" "$AG/context/pitfalls.md"
 seed "$KIT/core/templates/rules-digest.md" "$AG/context/rules-digest.md"
 seed "$KIT/core/AGENTS.template.md" "$TARGET/AGENTS.md"

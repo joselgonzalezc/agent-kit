@@ -25,8 +25,8 @@ the files it points to.
 ## Rules
 
 - Constitution (supreme, full text): `<path>`.
-- Rules digest (read this first): `.agents/context/rules-digest.md`.
-- Pitfalls (read before working): `.agents/context/pitfalls.md`.
+- Rules digest (one line per rule): `.agents/context/rules-digest.md`.
+- Pitfalls (traps by area; search the headings): `.agents/context/pitfalls.md`.
 
 <3–8 bullet hard rules that are violated most often, each with its rule id.>
 
@@ -63,32 +63,32 @@ Values the generic roles in `.agents/roles/` resolve at run time.
 
 ## Agent workflow
 
-Pick the cheapest track that is safe. Every handoff passes **file paths**, never pasted contents.
+The main session does the work. Delegating is a choice that pays when a piece would flood the main
+context, can run on a cheaper tier, or needs eyes that did not write it. Each agent starts cold and
+re-reads what it needs, so small work is cheaper done directly. Handoffs pass **file paths**.
 
-| Track     | When                                                                  | Flow                                                                                                                            |
-| --------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `direct`  | ≤ 2 files, obvious, no contract/schema change; clear bug              | developer (`direct`) → commiter                                                                                                 |
-| `brief`   | fix, refactor, small feature, no new persisted/synced/public contract | architect (`brief`) → reviewer (`design`, skip if size S) → developer (`brief`) → documenter (`sync`, if doc impact) → commiter |
-| `spec`    | feature/epic, new entity, persisted/synced/public contract change     | lead (architect + reviewer inside) → owner approval → lead (continued) → developer (`spec`) → documenter → commiter             |
-| `consult` | question about design, no change yet                                  | architect (`consult`)                                                                                                           |
+| Track     | When                                                                  | Flow                                                                                     |
+| --------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `direct`  | small, obvious, no contract/schema change; clear bug                  | do it (or `developer` if the session is already long) → `commiter`                       |
+| `brief`   | fix, refactor, small feature, no new persisted/synced/public contract | design (`architect` if research is heavy) → `reviewer` if risky → implement → `commiter` |
+| `spec`    | feature/epic, new entity, persisted/synced/public contract change     | `.agents/spec-track.md`                                                                  |
+| `consult` | question about design, no change yet                                  | answer, or `architect` (`consult`)                                                       |
 
-Owner approval points: open questions / deviations in a brief, the lead's consolidation, any
-constitution amendment.
+`documenter` is for doc work spanning several documents or a drift audit.
 
-### Protocol for every agent
+Owner approval points: open questions / deviations in a brief, the spec design, any constitution
+amendment.
 
-1. Read the rules digest and pitfalls; open the constitution only by section id.
-2. Locate before reading; read ranges. Do not re-research what an upstream agent already wrote down
-   — verify only what you are about to rely on.
+### Working protocol
+
+1. Before changing code, check the rules digest sections that apply and the pitfalls entries whose
+   heading matches your area; open the constitution by section id.
+2. Do not re-research what an upstream agent already wrote down.
 3. Outputs that others consume go to files; replies are short and point to them.
-4. Evidence over assertion: "done" means the verification commands ran and passed, quoted.
-5. Ambiguity that changes behaviour → ask (or report as an open question). Never guess silently.
-6. Never weaken a rule, test or check to get green.
-7. Continue an agent that already holds the context instead of starting a fresh one.
-8. Broad read-only sweeps (many files, doc drift, summaries, second-opinion review) go to
-   `.agents/tools/scout.sh "<question>"` (`--fast` for simple ones) when it is installed: a cheaper
-   model reads, you get the answer. Verify what you rely on; never use it for code or commits.
-9. Unit tests for a pure module (helper, facade, domain) may be drafted with
-   `.agents/tools/testgen.sh <source> <test>` when it is installed: a cheaper model writes the test
-   in a throwaway worktree, the project hook (`.agents/testgen.config.sh`) verifies it. You review
-   the draft and adopt it with `cp`; you own it after that. Never for production code.
+4. "Done" means the verification commands ran and passed, quoted.
+5. Ambiguity that changes behaviour → ask. Never weaken a rule, test or check to get green.
+6. Start a new session or agent for a new task or spec phase; long contexts are the main token cost.
+7. Broad read-only sweeps may go to `.agents/tools/scout.sh "<question>"` (`--fast` for simple ones)
+   when installed: a cheaper model reads, you verify what you rely on. Never for code or commits.
+8. Unit tests for a pure module may be drafted with `.agents/tools/testgen.sh <source> <test>` when
+   installed; you review the draft, adopt it with `cp` and own it.

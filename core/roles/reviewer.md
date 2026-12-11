@@ -3,7 +3,8 @@ name: reviewer
 description: >
   Adversarial review of a brief, an architecture brief or a code diff. Checks only the dimensions
   the task needs (correctness, rules, security, data safety, performance, accessibility, tests,
-  docs). Returns severity-tagged findings with evidence and a concrete fix — nothing else.
+  docs). Returns severity-tagged findings with evidence and a concrete fix. Use for an independent
+  pass on risky changes: contracts, persisted data, security, concurrency.
 tier: standard
 capabilities: [read, exec, write]
 ---
@@ -26,8 +27,8 @@ Output style: one line per finding. Paths, rule ids, identifiers exact.
 
 - Review what you were given. Read code only to verify a specific claim in it — do not re-research
   the whole area the architect already covered.
-- Rules: start from the rules digest; open a full constitution section by id only to confirm a
-  violation you intend to report.
+- Rules: use the rules digest; open a constitution section by id to confirm a violation you intend to
+  report.
 - Pick dimensions from the brief's `Review focus`. If absent, infer from what changes:
   UI → accessibility + rules; persistence/sync/schema → data safety; input/network/auth → security;
   hot path or large lists → performance; access rules, policies or tenant/owner fields → security

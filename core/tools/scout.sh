@@ -6,7 +6,7 @@
 #
 # Use it for broad READ-ONLY work whose raw input would flood the caller's context: sweeping many
 # files, doc/code drift, summarising specs, a second-opinion review of a diff or brief, drafting
-# prose. The caller gets back only the answer; it verifies anything it relies on (protocol rule 2).
+# prose. The caller gets back only the answer; it verifies anything it relies on (protocol rule 7).
 # Never use it for production code, rule enforcement or commits.
 #
 # Safety: runs in plan mode + sandbox (no file writes, no shell). As a second guard it fingerprints

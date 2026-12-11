@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.0.0
+
+Less scaffolding, fewer tokens: the main session works by default and delegates when it pays.
+
+- Removed the `lead` role; the main session runs the spec track (`.agents/spec-track.md`).
+  `--update` deletes `.agents/roles/lead.md`, and the renderer removes orphaned generated agents.
+- Tracks are no longer mandatory agent chains. Review is for risky changes; small doc impact belongs
+  to the implementer; one developer run per spec phase.
+- Briefs state goal, decision, contracts and done criteria instead of an edit-by-edit script.
+- Roles rewritten shorter; rules digest and pitfalls are consulted by area, not read whole.
+- Claude adapter: optional `effort` per tier in `claude.json`.
+
+Migration (project-owned files, by hand): `AGENTS.md` workflow and protocol, `CLAUDE.md` delegation
+notes, `claude.json` (`effort`, trim `extraTools`).
+
 ## 1.6.0
 
 - Claude adapter: `extraTools` entries may name a capability from the project's `claude.json`, so

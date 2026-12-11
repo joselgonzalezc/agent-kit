@@ -6,9 +6,8 @@ First consumer: `videogames-manager`.
 
 ## Principles
 
-1. **Thinking happens upstream.** The architect researches and decides; the reviewer attacks the
-   decision; the developer executes a brief that leaves nothing to decide. Expensive reasoning
-   runs once, on the strongest tier, instead of being redone by every agent.
+1. **One capable agent by default.** Delegate when it saves context, runs on a cheaper tier or gives
+   an independent view. Roles are offered, not mandatory stages.
 2. **Context is engineered, not dumped.** Agents read a one-line-per-rule digest and a pitfalls
    list, then open exactly the sections and line ranges they need. Handoffs pass file paths, not
    pasted content.
@@ -23,7 +22,7 @@ First consumer: `videogames-manager`.
 | ------------- | -------- | ------------------------------------------------- | ------------------ |
 | Constitution  | years    | project constitution (Part A core + Part B rules) | owner (amendments) |
 | Knowledge     | long     | `docs/`, decisions log, `.agents/context/`        | documenter         |
-| Task context  | one task | `briefs/*.md` or `specs/<id>/`                    | architect / lead   |
+| Task context  | one task | `briefs/*.md` or `specs/<id>/`                    | architect / main   |
 | Working state | one run  | the agent's own context                           | —                  |
 
 ## Layout
@@ -38,7 +37,8 @@ core/
       frontend-web.md         FE.* — TypeScript web app / component library
       backend-service.md      BE.* — API / service / worker
       offline-sync.md         OS.* — local-first clients with background sync
-  roles/                      lead, architect, reviewer, developer, documenter, commiter
+  roles/                      architect, reviewer, developer, documenter, commiter
+  spec-track.md               how the main session runs a feature
   templates/                  brief, adr, pitfalls, rules-digest
   tools/scout.sh              read-only delegate to a cheaper second model (Antigravity CLI)
   tools/testgen.sh            unit-test drafts by a second model in a throwaway worktree
@@ -51,40 +51,39 @@ install.sh
 
 ## Roles
 
-| Role       | Tier     | Does                                                        | Never                         |
-| ---------- | -------- | ----------------------------------------------------------- | ----------------------------- |
-| lead       | standard | spec track: architect → reviewer → owner → spec/plan/tasks  | writes code                   |
-| architect  | deep     | research + design → executable brief                        | writes code                   |
-| reviewer   | standard | findings with evidence + concrete fix, per needed dimension | edits anything but its review |
-| developer  | standard | implements briefs/tasks, fixes bugs, tests, evidence        | redesigns                     |
-| documenter | standard | doc impact, drift detection, decisions, user guide          | edits code or specs           |
-| commiter   | fast     | grouped Conventional Commits, push on request               | rewrites history              |
+| Role       | Tier     | Worth delegating when                                      | Never                         |
+| ---------- | -------- | ---------------------------------------------------------- | ----------------------------- |
+| architect  | deep     | research is heavy or the design is not obvious             | writes code                   |
+| developer  | standard | implementation would bloat the main context                | redesigns contracts           |
+| reviewer   | standard | contracts, data, security or concurrency need fresh eyes   | edits anything but its review |
+| documenter | standard | several docs, drift audit, new pages                       | edits code or specs           |
+| commiter   | fast     | committing (cheap, and keeps git noise out of the session) | rewrites history              |
 
-Why no analyst / researcher / tester / bugfixer: each extra agent re-reads the project. The architect
-already researches and analyses; the developer already tests and fixes. Add a role only when a
-responsibility cannot be stated as a mode of an existing one.
+There is no orchestrator role: the main session runs the spec track (`core/spec-track.md`).
 
 ## Tracks
 
-| Track   | When                                                         | Agents                                                                  |
-| ------- | ------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| direct  | ≤ 2 files, obvious, no contract change; clear bug            | developer → commiter                                                    |
-| brief   | fix / refactor / small feature without new public contract   | architect → reviewer (skip for S) → developer → documenter → commiter   |
-| spec    | feature, new entity, persisted/synced/public contract change | lead (+architect, reviewer) → owner → developer → documenter → commiter |
-| consult | design question                                              | architect                                                               |
+| Track   | When                                                         | Flow                                                  |
+| ------- | ------------------------------------------------------------ | ----------------------------------------------------- |
+| direct  | small, obvious, no contract change; clear bug                | do it → commiter                                      |
+| brief   | fix / refactor / small feature without new public contract   | design → review if risky → implement → commiter       |
+| spec    | feature, new entity, persisted/synced/public contract change | design → review → owner → tasks → implement per phase |
+| consult | design question                                              | answer, or architect                                  |
 
 The spec track works with any spec tool (spec-kit or none); the brief track needs none.
 
-## Token budget rules (why this is cheaper)
+## Token budget rules
 
-- Constitution rule text holds rules only; history moves to an amendment-history file. Agents read
-  the digest (~2–4 k tokens) instead of the full text.
-- `AGENTS.md` is loaded on every turn of every agent — keep it under ~250 lines; link out.
-- Briefs carry the applicable rules verbatim, so the developer never opens the constitution.
-- Agents return ≤ 10–25 line replies pointing at files; the caller's context stays small.
-- Continue an agent that holds the context instead of spawning a fresh one.
-- The commiter does not re-run checks that the developer just ran on the same tree.
-- Use the `deep` tier only where decisions are made.
+- Long contexts are the main cost: new session or agent per task and per spec phase.
+- Each agent starts cold: delegate only what repays its start-up reading.
+- Grant a role only the tools it uses; every tool schema is paid on every call.
+- `AGENTS.md` is loaded on every turn of every agent: keep it short and link out.
+- Agents read the digest and the pitfalls that match their area, not whole files by ritual.
+- Agents return short replies pointing at files.
+- Tier and reasoning effort are set per role in the adapter; use `deep` only where decisions are made.
+
+To measure the effect of a change, compare periods:
+`python3 -I tools/usage-report.py <project> --since YYYY-MM-DD --until YYYY-MM-DD`.
 
 ## Adopt in a project
 
@@ -114,7 +113,7 @@ per project, never core (C2/C3).
 - **Roles.** A rendered subagent sees only the tools in its frontmatter, so MCP tools must be
   granted. In the project's `.agents/adapters/claude.json`, define tool groups under
   `capabilities` (e.g. `"infra-read": ["mcp__<server>__list_x", …]`) and grant them per role in
-  `extraTools` (`"developer": ["infra-read", "browser"]`). Keep `commiter` without MCP tools.
+  `extraTools` (`"developer": ["browser"]`), only where they get used. Keep `commiter` without MCP tools.
 - **Safety.** List destructive MCP tools (delete, restore, rotate, raw SQL on production) under
   `permissions.deny` in the project's `.claude/settings.json`; allow only read tools.
 

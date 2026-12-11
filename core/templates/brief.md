@@ -6,40 +6,41 @@
 
 ## Goal
 
-<1–3 lines: the outcome, from the user's point of view.>
+<The outcome from the user's point of view, and why it matters.>
 
 ## Current behaviour / root cause
 
-<What happens now. For a bug: root cause with evidence `path:line`, the reproduce command and its
-current output.>
+<What happens now. For a bug: root cause with `path:line`, the reproduce command and its output.>
 
 ## Decision
 
-<Chosen approach in 2–5 lines.>
+<Chosen approach.>
 
 Rejected:
 
 - <alternative> — <why not, one line>
 
-## Change list
+## Changes
 
-Ordered. Each item is executable as written.
+- `path/to/file.ext` — <what it must do after the change>.
 
-1. `path/to/file.ext` — modify — <exact edit>.
-   ```ts
-   // signatures / types / schema the developer must produce
-   ```
-2. `path/to/new-file.ext` — create — <contents in terms of exports + responsibilities>.
+Contracts (public, persisted or synced shapes only):
 
-## Tests
+```ts
+// full signatures / types / schema
+```
 
-| File                | Case                            | Asserts            |
-| ------------------- | ------------------------------- | ------------------ |
-| `path/to/x.test.ts` | <name describing the behaviour> | <input → expected> |
+## Done when
+
+- <observable criterion> — proven by <test or command>.
+
+## Design proposal
+
+<Only when the project requires one for visual changes: boards and status. Otherwise `none`.>
 
 ## Applicable rules
 
-- `<rule id>` — <the rule in one line, copied from the constitution>.
+- `<rule id>` — <the rule in one line>.
 
 ## Edge cases
 
@@ -47,7 +48,7 @@ Ordered. Each item is executable as written.
 
 ## Doc impact
 
-- `<doc path>` — <what changes>. (or: `none` — <why nothing observable changed>)
+- `<doc path>` — <what changes>. (or: `none` — <why>)
 
 ## Verification
 
@@ -60,7 +61,7 @@ Ordered. Each item is executable as written.
 
 ## Review focus
 
-<correctness, rules, security, data-safety, performance, a11y, tests, docs — only what applies>
+<only what applies, or `no review needed`>
 
 ## Out of scope
 
@@ -70,4 +71,4 @@ Ordered. Each item is executable as written.
 
 1. <question> — recommended: <answer>.
 
-<!-- Reviewer writes <this-file>.review.md. Developer appends "## Implementation notes" below. -->
+<!-- A review goes to <this-file>.review.md. The developer appends "## Implementation notes" below. -->

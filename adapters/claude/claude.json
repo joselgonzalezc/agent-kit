@@ -15,7 +15,8 @@
     "write": ["Write"],
     "edit": ["Edit"],
     "exec": ["Bash"],
-    "delegate": ["Agent"]
+    "delegate": ["Agent"],
+    "web": ["WebFetch", "WebSearch"]
   },
   "extraTools": {}
 }

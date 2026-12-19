@@ -12,3 +12,14 @@ engineered away (a script, a guard, a lint rule) — then record the fix in the 
 - **Cause:** <why it happens>.
 - **Do:** <the safe procedure>.
 - **Don't:** <the tempting wrong move>.
+
+## Inspecting config prints secrets into the session
+
+- **Symptom:** a settings, MCP or `.env` dump shows a token in plain text in the tool result.
+- **Cause:** MCP URLs (`...?userToken=`), `env` blocks and `apiKeyHelper` hold credentials inline
+  (`~/.claude.json`, `.mcp.json`, `settings*.json`). The tool result is stored in the local
+  transcript and sent to the model API with the rest of the context.
+- **Do:** print structure, not values: `jq '.mcpServers|keys'`, `jq '.mcpServers|map_values(.type)'`,
+  or pipe through `sed -E 's/((token|key|secret|password)=)[^&" ]+/\1<redacted>/Ig'`.
+- **Don't:** `cat`/`jq .` a whole config file to "see what is there". If one leaks, tell the owner
+  to rotate it; do not repeat it.

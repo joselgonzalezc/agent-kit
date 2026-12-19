@@ -15,6 +15,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 const agentsDir = resolve(here, '..', '..');
 const projectRoot = resolve(agentsDir, '..');
 const config = JSON.parse(readFileSync(join(agentsDir, 'adapters', 'claude.json'), 'utf8'));
+// Built-in capabilities a project's claude.json may override; present so that a kit update that
+// ships a role needing one does not require hand-editing the project-owned config.
+config.capabilities = { web: ['WebFetch', 'WebSearch'], ...config.capabilities };
 const rolesDir = join(agentsDir, 'roles');
 const outDir = join(projectRoot, config.outDir);
 const checkOnly = process.argv.includes('--check');
